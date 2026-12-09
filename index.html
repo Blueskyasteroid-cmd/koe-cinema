@@ -71,7 +71,7 @@ details{margin:8px 0}summary{cursor:pointer;color:#c6afff;font-size:14px}
 <section>
 <h2>セリフ・字幕</h2>
 <textarea id="script" placeholder="ここにセリフを入力"></textarea>
-<label>音声の種類（エンジン）</label>
+<label>音声の種類（エンジン）※下の種類リストと連動します</label>
 <select id="engine">
 <option value="browser">ブラウザ標準音声（試聴用・インストール不要）</option>
 <option value="voicevox">VOICEVOX（無料・37キャラ＋Nemo）</option>
@@ -80,7 +80,7 @@ details{margin:8px 0}summary{cursor:pointer;color:#c6afff;font-size:14px}
 <option value="sharevox">SHAREVOX（無料・つくよみちゃん ほか）</option>
 <option value="yukkuri">ゆっくり音声（AquesTalk・公式30声種＋霊夢／魔理沙プリセット）</option>
 </select>
-<label>キャラクター / 声の種類</label>
+<label>キャラクター / 声の種類（全105種＋ブラウザ標準。ゆっくり音声もここで直接選べます）</label>
 <select id="charVoice"></select>
 <div id="voiceInfo" class="voice-info"></div>
 <div class="row">
@@ -234,11 +234,12 @@ function loadScene(){
  loadingScene=true;
  const s=scenes[selected];
  $("script").value=s.text;
- if(s.voiceEngine&&$("engine").value!==s.voiceEngine){$("engine").value=s.voiceEngine;populateChars();}
- if(s.voiceName&&CATALOG[s.voiceEngine]){
-   const idx=CATALOG[s.voiceEngine].voices.findIndex(v=>s.voiceName.includes(v.name));
-   if(idx>=0)$("charVoice").value=idx;
-   updateVoiceInfo();
+ if(s.voiceEngine&&CATALOG[s.voiceEngine]){
+   const idx=s.voiceName?CATALOG[s.voiceEngine].voices.findIndex(v=>s.voiceName.includes(v.name)):0;
+   $("charVoice").value=s.voiceEngine+":"+(idx>=0?idx:0);
+   $("engine").value=s.voiceEngine;syncEngineFromSel();updateVoiceInfo();
+ }else if(s.voiceEngine==="browser"){
+   $("charVoice").value="browser:0";$("engine").value="browser";syncEngineFromSel();updateVoiceInfo();
  }
  renderCredits();
  $("bg").value=s.bg;
@@ -546,27 +547,46 @@ const CATALOG={
  ]}
 
 };
-function currentVoiceDef(){
- const e=$("engine").value;
- if(e==="browser"||!CATALOG[e])return null;
- const list=CATALOG[e].voices;
- return list[Number($("charVoice").value)||0]||list[0];
+function selVoice(){
+ const val=$("charVoice").value||"";
+ const parts=val.split(":");
+ if(parts.length===2&&parts[0])return{e:parts[0],idx:Number(parts[1])||0};
+ return{e:$("engine").value,idx:0};
 }
-function populateChars(){
- const e=$("engine").value;
+function syncEngineFromSel(){
+ const s=selVoice();
+ if($("engine").value!==s.e)$("engine").value=s.e;
+ $("engineUrl").value=(s.e==="browser"||!CATALOG[s.e])?"":CATALOG[s.e].url;
+ $("browserVoiceRow").style.display=(s.e==="browser")?"":"none";
+}
+function currentVoiceDef(){
+ const s=selVoice();
+ if(s.e==="browser"||!CATALOG[s.e])return null;
+ const list=CATALOG[s.e].voices;
+ return list[s.idx]||list[0];
+}
+function populateChars(jumpTo){
+ const prev=$("charVoice").value;
  $("charVoice").replaceChildren();
- if(e==="browser"){
-  const o=document.createElement("option");o.textContent="ブラウザ標準（下の試聴用リストから選択）";$("charVoice").appendChild(o);
-  $("engineUrl").value="";
- }else{
-  CATALOG[e].voices.forEach((v,i)=>{const o=document.createElement("option");o.value=i;o.textContent=v.name;$("charVoice").appendChild(o);});
-  $("engineUrl").value=CATALOG[e].url;
+ const mk=(e,name,i)=>{const o=document.createElement("option");o.value=e+":"+i;o.textContent=name;return o;};
+ const gB=document.createElement("optgroup");gB.label="ブラウザ標準音声";
+ gB.appendChild(mk("browser","ブラウザ標準（下の試聴用リストから選択）",0));
+ $("charVoice").appendChild(gB);
+ for(const key of Object.keys(CATALOG)){
+  const c=CATALOG[key];const g=document.createElement("optgroup");g.label=c.label;
+  c.voices.forEach((v,i)=>g.appendChild(mk(key,v.name,i)));
+  $("charVoice").appendChild(g);
  }
- $("browserVoiceRow").style.display=(e==="browser")?"":"none";
+ let target="";
+ if(typeof jumpTo==="string"&&(jumpTo==="browser"||CATALOG[jumpTo]))target=jumpTo+":0";
+ else if(prev&&[...$("charVoice").options].some(o=>o.value===prev))target=prev;
+ else target=($("engine").value||"browser")+":0";
+ $("charVoice").value=target;
+ syncEngineFromSel();
  updateVoiceInfo();saveVoiceToScene();
 }
 function updateVoiceInfo(){
- const e=$("engine").value;const box=$("voiceInfo");
+ const e=selVoice().e;const box=$("voiceInfo");
  if(e==="browser"){box.textContent="ブラウザに内蔵された音声で試聴できます。収録用の本番音声は、下のファイル追加か、VOICEVOX等の種類を選んで生成してください。";return;}
  const c=CATALOG[e];const v=currentVoiceDef();if(!v)return;
  const credit=v.credit||c.credit(v.name);
@@ -574,7 +594,7 @@ function updateVoiceInfo(){
 }
 function saveVoiceToScene(){
  if(running||loadingScene)return;const s=scenes[selected];if(!s)return;
- const e=$("engine").value;s.voiceEngine=e;
+ const e=selVoice().e;s.voiceEngine=e;
  if(e==="browser"){s.voiceName="";s.voiceCredit="";}
  else{const v=currentVoiceDef();if(v){s.voiceName=CATALOG[e].label+"："+v.name;s.voiceCredit=v.credit||CATALOG[e].credit(v.name);}}
  renderCredits();renderList();
@@ -583,8 +603,8 @@ function renderCredits(){
  const seen=[];scenes.forEach(s=>{if(s.voiceCredit&&!seen.includes(s.voiceCredit))seen.push(s.voiceCredit);});
  $("credits").textContent=seen.length?seen.join("\n"):"（まだ声が選ばれていません）";
 }
-$("engine").onchange=populateChars;
-$("charVoice").onchange=()=>{updateVoiceInfo();saveVoiceToScene();};
+$("engine").onchange=()=>populateChars($("engine").value);
+$("charVoice").onchange=()=>{syncEngineFromSel();updateVoiceInfo();saveVoiceToScene();};
 $("copyCredit").onclick=async()=>{
  const s=scenes[selected];const t=s.voiceCredit||$("voiceInfo").textContent;
  try{await navigator.clipboard.writeText(t);$("voiceStatus").textContent="クレジットをコピーしました："+t;}catch(e){$("voiceStatus").textContent="コピーできませんでした："+t;}
