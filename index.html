@@ -30,6 +30,11 @@ canvas{width:100%;height:auto;background:black;border-radius:8px}
 .secondary{background:#34343e}
 #status{font-size:13px;color:#c6afff;white-space:pre-wrap}
 a{color:#c6afff}
+.voice-info{background:#101014;border:1px solid #444;border-radius:8px;padding:10px;font-size:13px;line-height:1.7;color:#ddd;white-space:pre-wrap}
+.credit{background:#101014;border:1px solid #444;border-radius:8px;padding:10px;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.chip{display:inline-block;background:#302440;border:1px solid #7653bc;border-radius:999px;padding:2px 9px;margin:2px;font-size:12px}
+details{margin:8px 0}summary{cursor:pointer;color:#c6afff;font-size:14px}
+.cat{font-size:13px;line-height:1.8;color:#ccc}
 </style>
 </head>
 <body>
@@ -66,8 +71,30 @@ a{color:#c6afff}
 <section>
 <h2>セリフ・字幕</h2>
 <textarea id="script" placeholder="ここにセリフを入力"></textarea>
-<label>読み上げ音声（試聴用）</label>
+<label>音声の種類（エンジン）</label>
+<select id="engine">
+<option value="browser">ブラウザ標準音声（試聴用・インストール不要）</option>
+<option value="voicevox">VOICEVOX（無料・37キャラ＋Nemo）</option>
+<option value="coeiroink">COEIROINK（無料・14キャラ／76スタイル）</option>
+<option value="aivis">AivisSpeech（無料・Anneli ほか）</option>
+<option value="sharevox">SHAREVOX（無料・つくよみちゃん ほか）</option>
+</select>
+<label>キャラクター / 声の種類</label>
+<select id="charVoice"></select>
+<div id="voiceInfo" class="voice-info"></div>
+<div class="row">
+<button id="genLocal">この声で生成してシーンに設定</button>
+<button id="copyCredit" class="secondary">クレジットをコピー</button>
+<button id="checkEngine" class="secondary">エンジン接続を確認</button>
+</div>
+<label>エンジン接続先（PCで各アプリを起動している場合）</label>
+<input id="engineUrl" type="text">
+<small>VOICEVOX: http://127.0.0.1:50021 ／ COEIROINK: http://127.0.0.1:50032 ／ AivisSpeech: http://127.0.0.1:10101 ／ SHAREVOX: http://127.0.0.1:50025。httpsの公開ページからローカルエンジンへ繋がらないブラウザでは、このサイトをPCに保存して開くか、公式アプリで生成した音声ファイルを下の「収録用音声ファイル」から追加してください（その場合も声の種類はシーンに記録され、クレジットが自動で作られます）。</small>
+<p id="voiceStatus" style="font-size:13px;color:#c6afff;white-space:pre-wrap"></p>
+<div id="browserVoiceRow">
+<label>読み上げ音声（試聴用・ブラウザ標準）</label>
 <select id="voice"></select>
+</div>
 <label>話速</label>
 <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
 <label>音程</label>
@@ -119,12 +146,38 @@ a{color:#c6afff}
 </section>
 
 <section>
-<h2>無料合成音声</h2>
-<p>外部で生成した音声を収録用音声ファイルとして追加できます。</p>
-<p><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a></p>
-<p><a href="https://coeiroink.com/" target="_blank" rel="noopener">COEIROINK</a></p>
-<p><a href="https://aivis-project.com/" target="_blank" rel="noopener">AivisSpeech</a></p>
-<small>各音声の利用規約・クレジット表記条件をご確認ください。</small>
+<h2>使用した声のクレジット</h2>
+<p style="font-size:13px;color:#bbb">シーンごとに選んだ声の種類から、動画説明欄などに貼れるクレジットを自動で作ります。</p>
+<div id="credits" class="credit">（まだ声が選ばれていません）</div>
+<button id="copyAllCredits" class="secondary">クレジット一覧をコピー</button>
+</section>
+
+<section>
+<h2>無料合成音声カタログ</h2>
+<p>上で種類を選ぶと、そのままシーンに記録されます。外部で生成した音声は「収録用音声ファイル」から追加できます。</p>
+<details open><summary>VOICEVOX（37キャラ）＋ VOICEVOX Nemo（9声）</summary>
+<div class="cat">
+<p><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX 公式</a> ／ <a href="https://voicevox.hiroshiba.jp/nemo/" target="_blank" rel="noopener">VOICEVOX Nemo</a><br>
+クレジット形式： VOICEVOX：キャラ名（Nemoは「VOICEVOX Nemo」）</p>
+<span class="chip">四国めたん</span><span class="chip">ずんだもん</span><span class="chip">春日部つむぎ</span><span class="chip">雨晴はう</span><span class="chip">波音リツ</span><span class="chip">玄野武宏</span><span class="chip">白上虎太郎</span><span class="chip">青山龍星</span><span class="chip">冥鳴ひまり</span><span class="chip">九州そら</span><span class="chip">もち子さん</span><span class="chip">WhiteCUL</span><span class="chip">後鬼</span><span class="chip">ちび式じい</span><span class="chip">櫻歌ミコ</span><span class="chip">小夜/SAYO</span><span class="chip">†聖騎士 紅桜†</span><span class="chip">雀松朱司</span><span class="chip">麒ヶ島宗麟</span><span class="chip">春歌ナナ</span><span class="chip">猫使アル</span><span class="chip">猫使ビィ</span><span class="chip">中国うさぎ</span><span class="chip">栗田まろん</span><span class="chip">あいえるたん</span><span class="chip">満別花丸</span><span class="chip">琴詠ニア</span><span class="chip">中部つるぎ</span><span class="chip">離途</span><span class="chip">黒沢冴白</span><span class="chip">東北ずん子</span><span class="chip">東北きりたん</span><span class="chip">東北イタコ</span><span class="chip">あんこもん</span><span class="chip">夜語トバリ</span><span class="chip">暁記ミタマ</span><span class="chip">里石ユカ</span><span class="chip">剣崎雌雄</span><span class="chip">No.7</span><span class="chip">Nemo 女性1〜6</span><span class="chip">Nemo 男性1〜3</span>
+</div></details>
+<details><summary>COEIROINK（14キャラ／76スタイル）</summary>
+<div class="cat">
+<p><a href="https://coeiroink.com/" target="_blank" rel="noopener">COEIROINK 公式</a><br>クレジット形式： COEIROINK：キャラ名</p>
+<span class="chip">つくよみちゃん</span><span class="chip">MANA</span><span class="chip">おふとんP</span><span class="chip">ディアちゃん</span><span class="chip">アルマちゃん</span><span class="chip">KANA</span><span class="chip">AI声優-朱花</span><span class="chip">AI声優-青葉</span><span class="chip">AI声優-銀芽</span><span class="chip">リリンちゃん</span><span class="chip">AI声優-金苗</span><span class="chip">クロワちゃん</span><span class="chip">アンジーさん</span><span class="chip">アメノちゃん</span>
+<p>公式キャラクターのレコ／ナコ／カナタは、上の声を当てるためのキャラクターです。MYCOEIROINKで作った自分の声も、アプリ側に追加すれば同じ手順で使えます。</p>
+</div></details>
+<details><summary>AivisSpeech（標準搭載＋AivisHub）</summary>
+<div class="cat">
+<p><a href="https://aivis-project.com/" target="_blank" rel="noopener">AivisSpeech 公式</a> ／ <a href="https://hub.aivis-project.com/" target="_blank" rel="noopener">AivisHub（追加モデル配布）</a><br>クレジット形式： 各モデルのライセンス（ACML等）と表記条件を確認</p>
+<span class="chip">Anneli（ノーマル／テンション高め／落ち着き／上機嫌／怒り・悲しみ）</span><span class="chip">阿井田 茂</span><span class="chip">AivisHubの追加モデル（インストール済み分）</span>
+</div></details>
+<details><summary>SHAREVOX</summary>
+<div class="cat">
+<p><a href="https://www.sharevox.app/" target="_blank" rel="noopener">SHAREVOX 公式</a><br>クレジット形式： SHAREVOX：キャラ名</p>
+<span class="chip">小春音アミ</span><span class="chip">つくよみちゃん</span><span class="chip">鈴乃</span><span class="chip">風花ゆき</span><span class="chip">安倍広葉</span><span class="chip">らごぱすホワイト</span><span class="chip">らごぱすブラック</span><span class="chip">開発者</span>
+</div></details>
+<small>各音声の利用規約・クレジット表記条件はキャラごとに異なります。公開前に必ず公式の規約をご確認ください。とくに東北家・ずんだもん等はガイドラインがあります。</small>
 </section>
 </main>
 
@@ -138,7 +191,8 @@ function newScene(){
  text:"",bg:"#000000",color:"#ffffff",
  font:48,duration:5,effect:"none",
  media:null,mediaName:"",
- audio:null,audioName:""
+ audio:null,audioName:"",
+ voiceEngine:"browser",voiceName:"",voiceCredit:""
  };
 }
 
@@ -148,6 +202,7 @@ let running=false;
 let cancelled=false;
 let musicFile=null;
 let voices=[];
+let loadingScene=false;
 let context=null;
 
 function renderList(){
@@ -155,7 +210,7 @@ function renderList(){
  scenes.forEach((s,i)=>{
   const div=document.createElement("div");
   div.className="scene"+(i===selected?" active":"");
-  div.textContent=`${i+1}. ${s.text.slice(0,30)||"新しいシーン"} — ${s.duration}秒`;
+  div.textContent=`${i+1}. ${s.text.slice(0,30)||"新しいシーン"} — ${s.duration}秒`+(s.voiceName?` ／ 声：${s.voiceName}`:"");
   div.onclick=()=>{
    if(running)return;
    selected=i;
@@ -166,8 +221,16 @@ function renderList(){
 }
 
 function loadScene(){
+ loadingScene=true;
  const s=scenes[selected];
  $("script").value=s.text;
+ if(s.voiceEngine&&$("engine").value!==s.voiceEngine){$("engine").value=s.voiceEngine;populateChars();}
+ if(s.voiceName&&CATALOG[s.voiceEngine]){
+   const idx=CATALOG[s.voiceEngine].voices.findIndex(v=>s.voiceName.includes(v.name));
+   if(idx>=0)$("charVoice").value=idx;
+   updateVoiceInfo();
+ }
+ renderCredits();
  $("bg").value=s.bg;
  $("color").value=s.color;
  $("font").value=s.font;
@@ -179,6 +242,7 @@ function loadScene(){
  $("audioName").textContent=s.audioName||"未設定";
  renderList();
  draw(s,0);
+ loadingScene=false;
 }
 
 function saveScene(){
@@ -351,6 +415,202 @@ function draw(s,t){
  });
  ctx.restore();
 }
+
+
+// ===== 無料音声カタログ =====
+const CATALOG={
+ voicevox:{label:"VOICEVOX",url:"http://127.0.0.1:50021",type:"voicevox",official:"https://voicevox.hiroshiba.jp/",credit:n=>"VOICEVOX："+n,voices:[
+  {name:"四国めたん",cv:"田中小雪",desc:"女声。デフォルト音声。スタイル：ノーマル／あまあま／ツンツン／セクシー／ささやき／ヒソヒソ"},
+  {name:"ずんだもん",cv:"伊藤ゆいな",desc:"子供っぽい高い声。スタイル：ノーマル／あまあま／ツンツン／セクシー／ささやき／ヒソヒソ／ヘロヘロ／なみだめ"},
+  {name:"春日部つむぎ",cv:"春日部つくし",desc:"女声。元気なギャル系の声"},
+  {name:"雨晴はう",cv:"結崎このみ",desc:"女声。現役看護師キャラの声"},
+  {name:"波音リツ",cv:"野苫みこ",desc:"女声。スタイル：ノーマル／クイーン"},
+  {name:"玄野武宏",cv:"ガロ",desc:"男声。スタイル：ノーマル／喜び／ツンギレ／悲しみ"},
+  {name:"白上虎太郎",cv:"可愛ユウ",desc:"少年声。スタイル：ふつう／わーい／おこ／びくびく／びえーん"},
+  {name:"青山龍星",cv:"山本和臣",desc:"男声。スタイル：ノーマル／熱血／不機嫌／喜び／悲しみ"},
+  {name:"冥鳴ひまり",cv:"根岸愛",desc:"女声。低めで落ち着いた声。朗読向き"},
+  {name:"九州そら",cv:"小岩井ことり",desc:"女声。スタイル：ノーマル／あまあま／ツンツン／セクシー／ささやき"},
+  {name:"もち子さん",cv:"もち子",desc:"女声（もち子さん／櫻餅もち子）"},
+  {name:"剣崎雌雄",cv:"本間翔子",desc:"中性的な声"},
+  {name:"WhiteCUL",cv:"Hiromi（声：近藤玲奈）",desc:"女声。雪の妖精キャラ"},
+  {name:"後鬼",cv:"佐久間宙",desc:"女声。鬼キャラ"},
+  {name:"No.7",cv:"もち子",desc:"女声"},
+  {name:"ちび式じい",cv:"ちび式じい",desc:"老人声"},
+  {name:"櫻歌ミコ",cv:"櫻歌ミコ",desc:"女声"},
+  {name:"小夜/SAYO",cv:"小夜",desc:"女声"},
+  {name:"†聖騎士 紅桜†",cv:"紅桜",desc:"中二病系の声"},
+  {name:"雀松朱司",cv:"雀松朱司",desc:"男声"},
+  {name:"麒ヶ島宗麟",cv:"麒ヶ島宗麟",desc:"男声"},
+  {name:"春歌ナナ",cv:"春歌ナナ",desc:"女声"},
+  {name:"猫使アル",cv:"猫使アル",desc:"女声"},
+  {name:"猫使ビィ",cv:"猫使ビィ",desc:"女声"},
+  {name:"中国うさぎ",cv:"中国うさぎ",desc:"女声。ずんずんプロジェクト関連"},
+  {name:"栗田まろん",cv:"栗田穣崇",desc:"中性的な男声"},
+  {name:"あいえるたん",cv:"あいえるたん",desc:"女声"},
+  {name:"満別花丸",cv:"満別花丸",desc:"女声"},
+  {name:"琴詠ニア",cv:"琴詠ニア",desc:"女声"},
+  {name:"中部つるぎ",cv:"中部つるぎ",desc:"男声。ずんずんプロジェクト関連"},
+  {name:"離途",cv:"離途",desc:"声"},
+  {name:"黒沢冴白",cv:"黒沢冴白",desc:"声"},
+  {name:"東北ずん子",cv:"佐藤聡美",desc:"女声。東北家の長女。使う際は東北ずん子ガイドライン確認"},
+  {name:"東北きりたん",cv:"茜屋日海夏",desc:"女声。東北家の三女"},
+  {name:"東北イタコ",cv:"木戸衣吹",desc:"女声。東北家の次女"},
+  {name:"あんこもん",cv:"鎌田歩乃佳",desc:"ずんだもんの姉妹キャラ"},
+  {name:"夜語トバリ",cv:"夜語トバリ",desc:"声"},
+  {name:"暁記ミタマ",cv:"暁記ミタマ",desc:"声"},
+  {name:"里石ユカ",cv:"里石ユカ",desc:"声"},
+  {name:"Nemo 女性1",cv:"VOICEVOX Nemo",desc:"Nemo：キャラなしの業務向け女声。クレジットは「VOICEVOX Nemo」",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 女性2",cv:"VOICEVOX Nemo",desc:"Nemo：女声2",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 女性3",cv:"VOICEVOX Nemo",desc:"Nemo：女声3",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 女性4",cv:"VOICEVOX Nemo",desc:"Nemo：女声4",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 女性5",cv:"VOICEVOX Nemo",desc:"Nemo：女声5",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 女性6",cv:"VOICEVOX Nemo",desc:"Nemo：女声6",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 男性1",cv:"VOICEVOX Nemo",desc:"Nemo：男声1",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 男性2",cv:"VOICEVOX Nemo",desc:"Nemo：男声2",credit:"VOICEVOX Nemo"},
+  {name:"Nemo 男性3",cv:"VOICEVOX Nemo",desc:"Nemo：男声3",credit:"VOICEVOX Nemo"}
+ ]},
+ coeiroink:{label:"COEIROINK",url:"http://127.0.0.1:50032",type:"coeiroink",official:"https://coeiroink.com/",credit:n=>"COEIROINK："+n,voices:[
+  {name:"つくよみちゃん",cv:"夢前黎",desc:"女声。スタイル：れいせい／おしとやか／げんき。クレジットに https://tyc.rei-yumesaki.net も併記推奨"},
+  {name:"MANA",cv:"鹿仲茉菜",desc:"女声。10スタイル"},
+  {name:"おふとんP",cv:"おふとんP",desc:"男声。22スタイル。COEIROINK初の男性音声"},
+  {name:"ディアちゃん",cv:"乙倉ゅい",desc:"女声"},
+  {name:"アルマちゃん",cv:"彩夢ひな",desc:"女声"},
+  {name:"KANA",cv:"眞中佳奈",desc:"女声"},
+  {name:"AI声優-朱花",cv:"恋摘もなか",desc:"女声。AI声優シリーズ"},
+  {name:"AI声優-青葉",cv:"柴田征志",desc:"男声。AI声優シリーズ"},
+  {name:"AI声優-銀芽",cv:"バッハa.k.a Mao",desc:"声。AI声優シリーズ（表記ゆれ：銀牙）"},
+  {name:"リリンちゃん",cv:"山田じぇみ子",desc:"女声"},
+  {name:"AI声優-金苗",cv:"琴香",desc:"大人の女性の優しい声。AI声優シリーズ"},
+  {name:"クロワちゃん",cv:"あかしゆき",desc:"女声"},
+  {name:"アンジーさん",cv:"御子柴泉",desc:"女声"},
+  {name:"アメノちゃん",cv:"秋野かえで",desc:"女声。明るい声とギャルっぽい声、熊本弁スタイルあり"}
+ ]},
+ aivis:{label:"AivisSpeech",url:"http://127.0.0.1:10101",type:"voicevox",official:"https://aivis-project.com/",credit:n=>"AivisSpeech："+n+"（各モデルのライセンス確認）",voices:[
+  {name:"Anneli",cv:"AivisSpeech標準搭載",desc:"落ち着いた大人の女性寄り。朗読向き。スタイル：ノーマル 888753760／テンション高め／落ち着き／上機嫌／怒り・悲しみ。ACML 1.0"},
+  {name:"阿井田 茂",cv:"AivisSpeech標準搭載",desc:"落ち着いた男性声。ナレーション向き。ACML 1.0"},
+  {name:"AivisHub追加モデル",cv:"AivisHub",desc:"hub.aivis-project.com で配布されるモデル。アプリにインストール済みの名前と一致させると生成できます。名前は選択後にエンジン側の話者名へ読み替えてください"}
+ ]},
+ sharevox:{label:"SHAREVOX",url:"http://127.0.0.1:50025",type:"voicevox",official:"https://www.sharevox.app/",credit:n=>"SHAREVOX："+n,voices:[
+  {name:"小春音アミ",cv:"小春音アミ",desc:"女声"},
+  {name:"つくよみちゃん",cv:"夢前黎",desc:"女声。SHAREVOX版つくよみちゃん"},
+  {name:"鈴乃",cv:"鈴乃",desc:"声"},
+  {name:"風花ゆき",cv:"風花ゆき",desc:"声"},
+  {name:"安倍広葉",cv:"安倍広葉",desc:"声"},
+  {name:"らごぱすホワイト",cv:"らごぱす",desc:"声"},
+  {name:"らごぱすブラック",cv:"らごぱす",desc:"声"},
+  {name:"開発者",cv:"開発者",desc:"声"}
+ ]}
+};
+function currentVoiceDef(){
+ const e=$("engine").value;
+ if(e==="browser"||!CATALOG[e])return null;
+ const list=CATALOG[e].voices;
+ return list[Number($("charVoice").value)||0]||list[0];
+}
+function populateChars(){
+ const e=$("engine").value;
+ $("charVoice").replaceChildren();
+ if(e==="browser"){
+  const o=document.createElement("option");o.textContent="ブラウザ標準（下の試聴用リストから選択）";$("charVoice").appendChild(o);
+  $("engineUrl").value="";
+ }else{
+  CATALOG[e].voices.forEach((v,i)=>{const o=document.createElement("option");o.value=i;o.textContent=v.name;$("charVoice").appendChild(o);});
+  $("engineUrl").value=CATALOG[e].url;
+ }
+ $("browserVoiceRow").style.display=(e==="browser")?"":"none";
+ updateVoiceInfo();saveVoiceToScene();
+}
+function updateVoiceInfo(){
+ const e=$("engine").value;const box=$("voiceInfo");
+ if(e==="browser"){box.textContent="ブラウザに内蔵された音声で試聴できます。収録用の本番音声は、下のファイル追加か、VOICEVOX等の種類を選んで生成してください。";return;}
+ const c=CATALOG[e];const v=currentVoiceDef();if(!v)return;
+ const credit=v.credit||c.credit(v.name);
+ box.textContent=`${c.label}：${v.name}\nCV：${v.cv||"―"}\n${v.desc||""}\nクレジット：${credit}\n公式：${c.official}\n接続先：${c.url}`;
+}
+function saveVoiceToScene(){
+ if(running||loadingScene)return;const s=scenes[selected];if(!s)return;
+ const e=$("engine").value;s.voiceEngine=e;
+ if(e==="browser"){s.voiceName="";s.voiceCredit="";}
+ else{const v=currentVoiceDef();if(v){s.voiceName=CATALOG[e].label+"："+v.name;s.voiceCredit=v.credit||CATALOG[e].credit(v.name);}}
+ renderCredits();renderList();
+}
+function renderCredits(){
+ const seen=[];scenes.forEach(s=>{if(s.voiceCredit&&!seen.includes(s.voiceCredit))seen.push(s.voiceCredit);});
+ $("credits").textContent=seen.length?seen.join("\n"):"（まだ声が選ばれていません）";
+}
+$("engine").onchange=populateChars;
+$("charVoice").onchange=()=>{updateVoiceInfo();saveVoiceToScene();};
+$("copyCredit").onclick=async()=>{
+ const s=scenes[selected];const t=s.voiceCredit||$("voiceInfo").textContent;
+ try{await navigator.clipboard.writeText(t);$("voiceStatus").textContent="クレジットをコピーしました："+t;}catch(e){$("voiceStatus").textContent="コピーできませんでした："+t;}
+};
+$("copyAllCredits").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("credits").textContent);$("status").textContent="クレジット一覧をコピーしました";}catch(e){$("status").textContent="コピーできませんでした";}
+};
+async function fetchSpeakers(base){
+ const r=await fetch(base+"/speakers");if(!r.ok)throw new Error("話者一覧を取得できませんでした ("+r.status+")");
+ return await r.json();
+}
+function findStyle(speakers,name){
+ // speakers: [{name, styles:[{id,name}]}] / COEIROINK v2: [{name, speakerUuid, styles:[{id,styleId,name}]}]
+ for(const sp of speakers){
+  if(sp.name===name||sp.name.includes(name)||name.includes(sp.name)){
+   const st=(sp.styles||[]).find(x=>/ノーマル|通常|ふつう/.test(x.name))||(sp.styles||[])[0];
+   if(st)return{sp,st};
+  }
+ }
+ return null;
+}
+$("checkEngine").onclick=async()=>{
+ const e=$("engine").value;if(e==="browser"){$("voiceStatus").textContent="ブラウザ標準音声は接続確認不要です。";return;}
+ const base=($("engineUrl").value||CATALOG[e].url).replace(/\/$/,"");
+ $("voiceStatus").textContent="接続を確認中… "+base;
+ try{
+  const path=CATALOG[e].type==="coeiroink"?"/v1/speakers":"/speakers";
+  const r=await fetch(base+path);if(!r.ok)throw new Error(r.status);
+  const data=await r.json();
+  $("voiceStatus").textContent=`接続OK：${CATALOG[e].label} の話者 ${data.length} 件が見つかりました。\n`+data.map(x=>x.name).join("、");
+ }catch(err){$("voiceStatus").textContent="接続できませんでした。アプリが起動しているか、CORS設定と接続先を確認してください。\n詳細："+err.message;}
+};
+$("genLocal").onclick=async()=>{
+ if(running)return;
+ const text=$("script").value.trim();if(!text){$("voiceStatus").textContent="先にセリフを入力してください。";return;}
+ const e=$("engine").value;
+ if(e==="browser"){$("speak").click();return;}
+ const c=CATALOG[e];const v=currentVoiceDef();const base=($("engineUrl").value||c.url).replace(/\/$/,"");
+ $("voiceStatus").textContent="生成中… "+c.label+"："+v.name;
+ try{
+  context=context||new (window.AudioContext||window.webkitAudioContext)();await context.resume();
+  let blob=null;
+  if(c.type==="coeiroink"){
+   const sps=await (await fetch(base+"/v1/speakers")).json();
+   const found=findStyle(sps,v.name);if(!found)throw new Error("エンジン側に「"+v.name+"」が見つかりませんでした。アプリで音声をダウンロード済みか確認してください。見つかった話者："+sps.map(x=>x.name).join("、"));
+   const styleId=found.st.styleId??found.st.id;
+   const pr=await fetch(base+"/v1/estimate_prosody",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,speakerUuid:found.sp.speakerUuid,styleId})});
+   if(!pr.ok)throw new Error("韻律推定に失敗しました ("+pr.status+")");
+   const prosody=await pr.json();
+   const sr=await fetch(base+"/v1/synthesis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({speakerUuid:found.sp.speakerUuid,styleId,text,prosodyDetail:prosody.detail,speedScale:Number($("rate").value),volumeScale:1,pitchScale:(Number($("pitch").value)-1)*0.1,intonationScale:1,prePhonemeLength:0.1,postPhonemeLength:0.1,outputSamplingRate:24000})});
+   if(!sr.ok)throw new Error("合成に失敗しました ("+sr.status+")");
+   blob=await sr.blob();
+  }else{
+   const sps=await fetchSpeakers(base);
+   const found=findStyle(sps,v.name);if(!found)throw new Error("エンジン側に「"+v.name+"」が見つかりませんでした。見つかった話者："+sps.map(x=>x.name).join("、"));
+   const styleId=found.st.id;
+   const q=await fetch(base+`/audio_query?text=${encodeURIComponent(text)}&speaker=${styleId}`,{method:"POST"});
+   if(!q.ok)throw new Error("audio_queryに失敗しました ("+q.status+")");
+   const query=await q.json();query.speedScale=Number($("rate").value);query.pitchScale=(Number($("pitch").value)-1)*0.15;
+   const sr=await fetch(base+`/synthesis?speaker=${styleId}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(query)});
+   if(!sr.ok)throw new Error("合成に失敗しました ("+sr.status+")");
+   blob=await sr.blob();
+  }
+  const buf=await context.decodeAudioData(await blob.arrayBuffer());
+  const s=scenes[selected];s.audio=buf;s.audioName=c.label+"_"+v.name+".wav";s.duration=Math.max(1,Math.ceil(buf.duration*10)/10);
+  saveVoiceToScene();loadScene();
+  $("voiceStatus").textContent=`生成できました：${c.label}：${v.name}（${buf.duration.toFixed(1)}秒）をこのシーンに設定しました。クレジット：${s.voiceCredit}`;
+ }catch(err){
+  $("voiceStatus").textContent="生成できませんでした。アプリが起動しているか、CORS・接続先を確認してください。公式アプリで生成したWAVを「収録用音声ファイル」から追加しても、声の種類とクレジットはこのシーンに残ります。\n詳細："+err.message;
+ }
+};
 
 function loadVoices(){
  if(!window.speechSynthesis)return;
@@ -535,6 +795,7 @@ async function run(record){
 
 $("preview").onclick=()=>run(false);
 $("export").onclick=()=>run(true);
+populateChars();
 loadScene();
 resize();
 </script>
