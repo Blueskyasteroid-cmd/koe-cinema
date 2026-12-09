@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コエシネマ | KOE CINEMA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:#eee;font-family:system-ui,sans-serif}
+header{padding:22px;border-bottom:1px solid #333}
+h1{margin:0;color:#c6afff;font-size:25px}
+small{color:#999}
+main{max-width:950px;margin:auto;padding:15px}
+section{background:#1c1c23;border:1px solid #333;border-radius:12px;padding:15px;margin-bottom:15px}
+h2{font-size:16px;color:#c6afff}
+button,input,select,textarea{font:inherit}
+button{background:#7653bc;color:white;border:0;border-radius:8px;padding:12px;margin:4px 0;cursor:pointer}
+button:disabled{opacity:.4}
+input,select,textarea{width:100%;background:#101014;color:white;border:1px solid #444;border-radius:7px;padding:10px;margin:7px 0}
+input[type=color]{height:42px}
+textarea{min-height:100px;resize:vertical}
+label{font-size:13px;color:#bbb}
+canvas{width:100%;height:auto;background:black;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:90px}
+.scene{padding:12px;border:1px solid #444;border-radius:8px;margin:8px 0;cursor:pointer}
+.active{border-color:#b69aff;background:#302440}
+.danger{background:#673743}
+.secondary{background:#34343e}
+#status{font-size:13px;color:#c6afff;white-space:pre-wrap}
+a{color:#c6afff}
+</style>
+</head>
+<body>
+<header>
+<h1>◈ コエシネマ</h1>
+<small>KOE CINEMA — 声から、映像が生まれる。</small>
+</header>
+<main>
+<section>
+<h2>動画プレビュー</h2>
+<select id="ratio">
+<option value="16:9">YouTube 横長 16:9</option>
+<option value="9:16">Shorts 縦長 9:16</option>
+<option value="1:1">正方形 1:1</option>
+</select>
+<canvas id="canvas" width="1280" height="720"></canvas>
+<div class="row">
+<button id="preview">▶ プレビュー</button>
+<button id="stop" class="secondary">■ 停止</button>
+</div>
+</section>
+
+<section>
+<h2>タイムライン</h2>
+<div id="scenes"></div>
+<div class="row">
+<button id="add">＋ シーン追加</button>
+<button id="up" class="secondary">↑ 移動</button>
+<button id="down" class="secondary">↓ 移動</button>
+<button id="remove" class="danger">削除</button>
+</div>
+</section>
+
+<section>
+<h2>セリフ・字幕</h2>
+<textarea id="script" placeholder="ここにセリフを入力"></textarea>
+<label>読み上げ音声（試聴用）</label>
+<select id="voice"></select>
+<label>話速</label>
+<input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+<label>音程</label>
+<input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1">
+<button id="speak">音声を試聴</button>
+<br>
+<label>収録用音声ファイル（WAV・MP3など）</label>
+<input id="audio" type="file" accept="audio/*">
+<small id="audioName">未設定</small>
+</section>
+
+<section>
+<h2>映像・字幕設定</h2>
+<label>背景画像・動画</label>
+<input id="media" type="file" accept="image/*,video/*">
+<small id="mediaName">未設定</small>
+<label>背景色</label>
+<input id="bg" type="color" value="#000000">
+<label>字幕色</label>
+<input id="color" type="color" value="#ffffff">
+<label>字幕サイズ</label>
+<input id="font" type="number" min="20" max="150" value="48">
+<label>表示時間（秒）</label>
+<input id="duration" type="number" min="1" max="300" value="5">
+<label>画像演出</label>
+<select id="effect">
+<option value="none">なし</option>
+<option value="zoom">ゆっくりズーム</option>
+<option value="fade">フェードイン・アウト</option>
+</select>
+</section>
+
+<section>
+<h2>BGM</h2>
+<input id="bgm" type="file" accept="audio/*">
+<label>BGM音量</label>
+<input id="volume" type="range" min="0" max="1" step="0.05" value="0.2">
+</section>
+
+<section>
+<h2>動画書き出し</h2>
+<select id="quality">
+<option value="720">HD 720p</option>
+<option value="1080">Full HD 1080p</option>
+</select>
+<button id="export">動画を生成・保存</button>
+<p id="status">準備完了</p>
+<div id="download"></div>
+</section>
+
+<section>
+<h2>無料合成音声</h2>
+<p>外部で生成した音声を収録用音声ファイルとして追加できます。</p>
+<p><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a></p>
+<p><a href="https://coeiroink.com/" target="_blank" rel="noopener">COEIROINK</a></p>
+<p><a href="https://aivis-project.com/" target="_blank" rel="noopener">AivisSpeech</a></p>
+<small>各音声の利用規約・クレジット表記条件をご確認ください。</small>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$("canvas");
+const ctx=canvas.getContext("2d");
+
+function newScene(){
+ return {
+ text:"",bg:"#000000",color:"#ffffff",
+ font:48,duration:5,effect:"none",
+ media:null,mediaName:"",
+ audio:null,audioName:""
+ };
+}
+
+let scenes=[newScene()];
+let selected=0;
+let running=false;
+let cancelled=false;
+let musicFile=null;
+let voices=[];
+let context=null;
+
+function renderList(){
+ $("scenes").replaceChildren();
+ scenes.forEach((s,i)=>{
+  const div=document.createElement("div");
+  div.className="scene"+(i===selected?" active":"");
+  div.textContent=`${i+1}. ${s.text.slice(0,30)||"新しいシーン"} — ${s.duration}秒`;
+  div.onclick=()=>{
+   if(running)return;
+   selected=i;
+   loadScene();
+  };
+  $("scenes").appendChild(div);
+ });
+}
+
+function loadScene(){
+ const s=scenes[selected];
+ $("script").value=s.text;
+ $("bg").value=s.bg;
+ $("color").value=s.color;
+ $("font").value=s.font;
+ $("duration").value=s.duration;
+ $("effect").value=s.effect;
+ $("media").value="";
+ $("audio").value="";
+ $("mediaName").textContent=s.mediaName||"未設定";
+ $("audioName").textContent=s.audioName||"未設定";
+ renderList();
+ draw(s,0);
+}
+
+function saveScene(){
+ if(running)return;
+ const s=scenes[selected];
+ s.text=$("script").value;
+ s.bg=$("bg").value;
+ s.color=$("color").value;
+ s.font=Math.max(20,Math.min(150,Number($("font").value)||48));
+ s.duration=Math.max(1,Math.min(300,Number($("duration").value)||5));
+ s.effect=$("effect").value;
+ renderList();
+ draw(s,0);
+}
+
+["script","bg","color","font","duration","effect"].forEach(id=>{
+ $(id).oninput=saveScene;
+});
+
+$("add").onclick=()=>{
+ if(running)return;
+ scenes.push(newScene());
+ selected=scenes.length-1;
+ loadScene();
+};
+
+$("remove").onclick=()=>{
+ if(running||scenes.length===1)return;
+ scenes.splice(selected,1);
+ selected=Math.max(0,selected-1);
+ loadScene();
+};
+
+function move(n){
+ if(running)return;
+ const j=selected+n;
+ if(j<0||j>=scenes.length)return;
+ [scenes[selected],scenes[j]]=[scenes[j],scenes[selected]];
+ selected=j;
+ loadScene();
+}
+
+$("up").onclick=()=>move(-1);
+$("down").onclick=()=>move(1);
+
+$("media").onchange=async e=>{
+ if(running)return;
+ const f=e.target.files[0];
+ if(!f)return;
+ const s=scenes[selected];
+ const url=URL.createObjectURL(f);
+ try{
+  let m;
+  if(f.type.startsWith("video")){
+   m=document.createElement("video");
+   m.src=url;
+   m.muted=true;
+   m.playsInline=true;
+   m.loop=true;
+   await new Promise((resolve,reject)=>{
+    m.onloadeddata=resolve;
+    m.onerror=reject;
+   });
+  }else{
+   m=new Image();
+   m.src=url;
+   await m.decode();
+  }
+  s.media=m;
+  s.mediaName=f.name;
+  loadScene();
+ }catch(e){
+  $("status").textContent="素材を読み込めませんでした。";
+ }
+};
+
+$("audio").onchange=async e=>{
+ if(running)return;
+ const f=e.target.files[0];
+ if(!f)return;
+ const s=scenes[selected];
+ try{
+  context=context||new (window.AudioContext||window.webkitAudioContext)();
+  s.audio=await context.decodeAudioData(await f.arrayBuffer());
+  s.audioName=f.name;
+  s.duration=Math.max(1,Math.ceil(s.audio.duration*10)/10);
+  loadScene();
+ }catch(e){
+  $("status").textContent="音声を読み込めませんでした。";
+ }
+};
+
+$("bgm").onchange=e=>{
+ musicFile=e.target.files[0]||null;
+};
+
+function resize(){
+ const q=Number($("quality").value);
+ const r=$("ratio").value;
+ if(r==="16:9"){
+  canvas.width=Math.round(q*16/9);
+  canvas.height=q;
+ }else if(r==="9:16"){
+  canvas.width=q;
+  canvas.height=Math.round(q*16/9);
+ }else{
+  canvas.width=q;
+  canvas.height=q;
+ }
+ draw(scenes[selected],0);
+}
+
+$("ratio").onchange=()=>{if(!running)resize()};
+$("quality").onchange=()=>{if(!running)resize()};
+
+function draw(s,t){
+ const w=canvas.width,h=canvas.height;
+ ctx.fillStyle=s.bg;
+ ctx.fillRect(0,0,w,h);
+ ctx.save();
+
+ if(s.effect==="fade"){
+  ctx.globalAlpha=Math.max(0,Math.min(1,t*2,(s.duration-t)*2));
+ }
+
+ if(s.media){
+  const m=s.media;
+  const mw=m.videoWidth||m.naturalWidth;
+  const mh=m.videoHeight||m.naturalHeight;
+  if(mw&&mh){
+   let scale=Math.min(w/mw,h/mh);
+   if(s.effect==="zoom")scale*=1+0.12*t/s.duration;
+   const dw=mw*scale,dh=mh*scale;
+   ctx.drawImage(m,(w-dw)/2,(h-dh)/2,dw,dh);
+  }
+ }
+
+ const size=s.font*h/720;
+ ctx.font=`bold ${size}px sans-serif`;
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.lineJoin="round";
+ ctx.lineWidth=Math.max(3,size*0.12);
+ ctx.strokeStyle="#000";
+ ctx.fillStyle=s.color;
+
+ let lines=[];
+ for(const paragraph of s.text.split("\n")){
+  let line="";
+  for(const ch of paragraph){
+   if(ctx.measureText(line+ch).width>w*.88&&line){
+    lines.push(line);
+    line=ch;
+   }else line+=ch;
+  }
+  lines.push(line);
+ }
+
+ const maxLines=Math.max(1,Math.floor(h*.7/(size*1.3)));
+ if(lines.length>maxLines){
+  const pages=Math.ceil(lines.length/maxLines);
+  const page=Math.min(pages-1,Math.floor(t/s.duration*pages));
+  lines=lines.slice(page*maxLines,(page+1)*maxLines);
+ }
+
+ lines.forEach((line,i)=>{
+  const y=h*.87-(lines.length-1-i)*size*1.3;
+  ctx.strokeText(line,w/2,y);
+  ctx.fillText(line,w/2,y);
+ });
+ ctx.restore();
+}
+
+function loadVoices(){
+ if(!window.speechSynthesis)return;
+ voices=speechSynthesis.getVoices();
+ $("voice").replaceChildren();
+ voices.forEach((v,i)=>{
+  const opt=document.createElement("option");
+  opt.value=i;
+  opt.textContent=v.name+" ("+v.lang+")";
+  $("voice").appendChild(opt);
+ });
+ const j=voices.findIndex(v=>v.lang.startsWith("ja"));
+ if(j>=0)$("voice").value=j;
+}
+
+if(window.speechSynthesis){
+ speechSynthesis.onvoiceschanged=loadVoices;
+ loadVoices();
+}
+
+$("speak").onclick=()=>{
+ if(!window.speechSynthesis||running)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance($("script").value);
+ u.lang="ja-JP";
+ u.voice=voices[Number($("voice").value)]||null;
+ u.rate=Number($("rate").value);
+ u.pitch=Number($("pitch").value);
+ speechSynthesis.speak(u);
+};
+
+function lock(value){
+ running=value;
+ document.querySelectorAll("input,select,textarea,button").forEach(el=>{
+  if(el.id!=="stop")el.disabled=value;
+ });
+}
+
+$("stop").onclick=()=>{
+ cancelled=true;
+ if(window.speechSynthesis)speechSynthesis.cancel();
+};
+
+function playBuffer(buffer,dest,volume,loop=false){
+ const source=context.createBufferSource();
+ const gain=context.createGain();
+ source.buffer=buffer;
+ source.loop=loop;
+ gain.gain.value=volume;
+ source.connect(gain);
+ gain.connect(dest);
+ source.start();
+ return source;
+}
+
+async function playScene(s,dest){
+ let sound=null;
+ let video=null;
+ try{
+  if(s.audio)sound=playBuffer(s.audio,dest,1);
+  if(s.media instanceof HTMLVideoElement){
+   video=s.media;
+   video.currentTime=0;
+   await video.play().catch(()=>{});
+  }
+  const start=performance.now();
+  await new Promise(resolve=>{
+   function frame(now){
+    const t=(now-start)/1000;
+    draw(s,Math.min(t,s.duration));
+    if(cancelled||t>=s.duration)resolve();
+    else requestAnimationFrame(frame);
+   }
+   requestAnimationFrame(frame);
+  });
+ }finally{
+  if(sound)try{sound.stop()}catch(e){}
+  if(video)video.pause();
+ }
+}
+
+async function run(record){
+ if(running)return;
+ cancelled=false;
+ lock(true);
+ let recorder=null;
+ let stream=null;
+ let music=null;
+ let silent=null;
+ let done=null;
+ let chunks=[];
+ let mime="";
+ try{
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  context=context||new (window.AudioContext||window.webkitAudioContext)();
+  await context.resume();
+
+  const dest=record
+   ?context.createMediaStreamDestination()
+   :context.destination;
+
+  let musicBuffer=null;
+  if(musicFile){
+   musicBuffer=await context.decodeAudioData(await musicFile.arrayBuffer());
+  }
+
+  if(record){
+   if(!canvas.captureStream||!window.MediaRecorder){
+    throw new Error("このブラウザは動画出力に対応していません。");
+   }
+
+   mime=[
+    "video/mp4",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+   ].find(m=>MediaRecorder.isTypeSupported(m))||"";
+
+   stream=canvas.captureStream(30);
+   dest.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+
+   silent=context.createConstantSource();
+   silent.offset.value=0;
+   silent.connect(dest);
+   silent.start();
+
+   recorder=new MediaRecorder(stream,mime?{
+    mimeType:mime,videoBitsPerSecond:4000000
+   }:{});
+
+   recorder.ondataavailable=e=>{
+    if(e.data.size)chunks.push(e.data);
+   };
+
+   done=new Promise((resolve,reject)=>{
+    recorder.onstop=resolve;
+    recorder.onerror=reject;
+   });
+
+   draw(scenes[0],0);
+   recorder.start();
+  }
+
+  if(musicBuffer){
+   music=playBuffer(musicBuffer,dest,Number($("volume").value),true);
+  }
+
+  for(let i=0;i<scenes.length;i++){
+   if(cancelled)break;
+   $("status").textContent=
+    `${record?"動画生成中":"再生中"}：${i+1}/${scenes.length}`;
+   await playScene(scenes[i],dest);
+  }
+
+  if(recorder){
+   recorder.stop();
+   await done;
+
+   if(!cancelled){
+    const type=recorder.mimeType||mime||"video/webm";
+    const blob=new Blob(chunks,{type});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="koe-cinema."+(type.includes("mp4")?"mp4":"webm");
+    a.textContent="完成した動画を保存";
+    $("download").replaceChildren(a);
+   }
+  }
+
+  $("status").textContent=cancelled?"停止しました":"完了しました";
+
+ }catch(e){
+  $("status").textContent="エラー："+e.message;
+ }finally{
+  if(recorder&&recorder.state!=="inactive")recorder.stop();
+  if(music)try{music.stop()}catch(e){}
+  if(silent)try{silent.stop()}catch(e){}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  lock(false);
+  draw(scenes[selected],0);
+ }
+}
+
+$("preview").onclick=()=>run(false);
+$("export").onclick=()=>run(true);
+loadScene();
+resize();
+</script>
+</body>
+</html>
