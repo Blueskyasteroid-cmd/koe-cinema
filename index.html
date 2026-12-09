@@ -78,6 +78,7 @@ details{margin:8px 0}summary{cursor:pointer;color:#c6afff;font-size:14px}
 <option value="coeiroink">COEIROINK（無料・14キャラ／76スタイル）</option>
 <option value="aivis">AivisSpeech（無料・Anneli ほか）</option>
 <option value="sharevox">SHAREVOX（無料・つくよみちゃん ほか）</option>
+<option value="yukkuri">ゆっくり音声（AquesTalk・公式30声種＋霊夢／魔理沙プリセット）</option>
 </select>
 <label>キャラクター / 声の種類</label>
 <select id="charVoice"></select>
@@ -176,6 +177,15 @@ details{margin:8px 0}summary{cursor:pointer;color:#c6afff;font-size:14px}
 <div class="cat">
 <p><a href="https://www.sharevox.app/" target="_blank" rel="noopener">SHAREVOX 公式</a><br>クレジット形式： SHAREVOX：キャラ名</p>
 <span class="chip">小春音アミ</span><span class="chip">つくよみちゃん</span><span class="chip">鈴乃</span><span class="chip">風花ゆき</span><span class="chip">安倍広葉</span><span class="chip">らごぱすホワイト</span><span class="chip">らごぱすブラック</span><span class="chip">開発者</span>
+</div></details>
+<details open><summary>ゆっくり音声（AquesTalk・公式30声種＋霊夢／魔理沙プリセット）</summary>
+<div class="cat">
+<p><a href="https://atpw.a-quest.com/" target="_blank" rel="noopener">AquesTalkPlayer Web（公式・ブラウザで生成してWAV保存）</a> ／ <a href="https://www.a-quest.com/" target="_blank" rel="noopener">アクエスト公式</a> ／ <a href="https://manjubox.net/ymm4/" target="_blank" rel="noopener">ゆっくりMovieMaker4</a> ／ <a href="https://chi.usamimi.info/Program/Application/BouyomiChan/" target="_blank" rel="noopener">棒読みちゃん</a><br>
+声種は公式Web版の AquesTalk1（9種）／AquesTalk2（14種）／AquesTalk10（7種）の計30種です。ゆっくり霊夢は女声1（f1）、ゆっくり魔理沙は女声2（f2）が元とされます（立ち絵・キャラ自体は東方Projectの二次創作で、声とは別の規約があります）。<br>
+ライセンス：個人の趣味の範囲は無料。会社・学校・団体での利用、収益化、他の収益につながる目的のいずれかに当てはまると、AquesTalk使用ライセンス（商用コンテンツ向け 6,380円／年が目安）が必要です。<br>
+このサイト内では本物のAquesTalk合成は行わず、試聴はブラウザ音声による「ゆっくり風プレビュー」（近似）です。本番のWAVは公式AquesTalkPlayer Webで同じ声種を選んで作り、下のファイル追加ではなく上の「収録用音声ファイル」からこのシーンに追加してください。</p>
+<span class="chip">ゆっくり霊夢</span><span class="chip">ゆっくり魔理沙</span><span class="chip">at1-f1</span><span class="chip">at1-f2</span><span class="chip">at1-f3</span><span class="chip">at1-m1</span><span class="chip">at1-m2</span><span class="chip">at1-r1</span><span class="chip">at1-dvd</span><span class="chip">at1-imd</span><span class="chip">at1-jgr</span><span class="chip">at2-f1c</span><span class="chip">at2-f3a</span><span class="chip">at2-huskey</span><span class="chip">at2-m4b</span><span class="chip">at2-mf1</span><span class="chip">at2-rb2</span><span class="chip">at2-rb3</span><span class="chip">at2-rm</span><span class="chip">at2-robo</span><span class="chip">at2-yukkuri</span><span class="chip">at2-f4</span><span class="chip">at2-m5</span><span class="chip">at2-mf2</span><span class="chip">at2-rm3</span><span class="chip">AquesTalk10 F1</span><span class="chip">F2</span><span class="chip">F3</span><span class="chip">M1</span><span class="chip">M2</span><span class="chip">R1</span><span class="chip">R2</span>
+<p>SofTalk／棒読みちゃんで知られる呼び名（女1・女2・男1・男2・中性・ロボット・機械・子供・妖精）は、上のAquesTalk声種を選ぶときの目安として説明に併記しています。</p>
 </div></details>
 <small>各音声の利用規約・クレジット表記条件はキャラごとに異なります。公開前に必ず公式の規約をご確認ください。とくに東北家・ずんだもん等はガイドラインがあります。</small>
 </section>
@@ -499,7 +509,42 @@ const CATALOG={
   {name:"らごぱすホワイト",cv:"らごぱす",desc:"声"},
   {name:"らごぱすブラック",cv:"らごぱす",desc:"声"},
   {name:"開発者",cv:"開発者",desc:"声"}
+ ]},
+ yukkuri:{label:"ゆっくり音声（AquesTalk）",url:"https://atpw.a-quest.com/",type:"yukkuri",official:"https://atpw.a-quest.com/",credit:n=>"AquesTalk："+n+"（個人の趣味は無料／収益化・団体利用等は使用ライセンス必要）",voices:[
+  {name:"ゆっくり霊夢（プリセット）",cv:"AquesTalk1 女声1（f1）が元",desc:"定番の進行役。AquesTalkPlayer Webでは at1-f1 を選ぶのが目安。話速は少し遅め、音程は高めの近似プレビュー",pitch:1.3,rate:0.9},
+  {name:"ゆっくり魔理沙（プリセット）",cv:"AquesTalk1 女声2（f2）が元",desc:"定番の相方役。AquesTalkPlayer Webでは at1-f2 を選ぶのが目安。霊夢より少し低めの近似プレビュー",pitch:1.1,rate:0.95},
+  {name:"AquesTalk1 女声1（at1-f1）",cv:"AquesTalk1",desc:"中高音で明るい標準の女声。ゆっくり霊夢の声の元",pitch:1.3,rate:0.9},
+  {name:"AquesTalk1 女声2（at1-f2）",cv:"AquesTalk1",desc:"やや落ち着いた女声。ゆっくり魔理沙の声の元",pitch:1.1,rate:0.95},
+  {name:"AquesTalk1 女声3（at1-f3）",cv:"AquesTalk1",desc:"AquesTalk1 Ver.2で追加された女声",pitch:1.4,rate:0.9},
+  {name:"AquesTalk1 男声1（at1-m1）",cv:"AquesTalk1",desc:"低めの男声。ナレーション向き",pitch:0.7,rate:0.9},
+  {name:"AquesTalk1 男声2（at1-m2）",cv:"AquesTalk1",desc:"太めの男声",pitch:0.6,rate:0.9},
+  {name:"AquesTalk1 ロボット（at1-r1）",cv:"AquesTalk1",desc:"機械的な声",pitch:1.0,rate:0.8},
+  {name:"AquesTalk1 DVD（at1-dvd）",cv:"AquesTalk1",desc:"特殊声種（公式プレイヤーの声種名 at1-dvd）",pitch:1.0,rate:0.9},
+  {name:"AquesTalk1 IMD（at1-imd）",cv:"AquesTalk1",desc:"特殊声種（公式プレイヤーの声種名 at1-imd）",pitch:1.0,rate:0.9},
+  {name:"AquesTalk1 JGR（at1-jgr）",cv:"AquesTalk1",desc:"特殊声種（公式プレイヤーの声種名 at1-jgr）",pitch:0.9,rate:0.9},
+  {name:"AquesTalk2 女声1c（at2-f1c）",cv:"AquesTalk2",desc:"AquesTalk2の女声",pitch:1.3,rate:0.9},
+  {name:"AquesTalk2 女声3a（at2-f3a）",cv:"AquesTalk2",desc:"AquesTalk2の女声",pitch:1.4,rate:0.9},
+  {name:"AquesTalk2 ハスキー（at2-huskey）",cv:"AquesTalk2",desc:"ハスキーな声",pitch:1.0,rate:0.9},
+  {name:"AquesTalk2 男声4b（at2-m4b）",cv:"AquesTalk2",desc:"AquesTalk2の男声",pitch:0.7,rate:0.9},
+  {name:"AquesTalk2 男声f1（at2-mf1）",cv:"AquesTalk2",desc:"AquesTalk2の男声",pitch:0.8,rate:0.9},
+  {name:"AquesTalk2 ロボット2（at2-rb2）",cv:"AquesTalk2",desc:"ロボット系の声",pitch:1.0,rate:0.8},
+  {name:"AquesTalk2 ロボット3（at2-rb3）",cv:"AquesTalk2",desc:"ロボット系の声",pitch:0.9,rate:0.8},
+  {name:"AquesTalk2 RM（at2-rm）",cv:"AquesTalk2",desc:"AquesTalk2の声種（公式名 at2-rm）",pitch:1.0,rate:0.9},
+  {name:"AquesTalk2 ロボ（at2-robo）",cv:"AquesTalk2",desc:"ロボット系の声",pitch:1.0,rate:0.8},
+  {name:"AquesTalk2 ゆっくり（at2-yukkuri）",cv:"AquesTalk2",desc:"その名も「ゆっくり」という声種",pitch:1.2,rate:0.85},
+  {name:"AquesTalk2 女声4（at2-f4）",cv:"AquesTalk2",desc:"AquesTalk2の女声",pitch:1.3,rate:0.9},
+  {name:"AquesTalk2 男声5（at2-m5）",cv:"AquesTalk2",desc:"AquesTalk2の男声",pitch:0.65,rate:0.9},
+  {name:"AquesTalk2 男声f2（at2-mf2）",cv:"AquesTalk2",desc:"AquesTalk2の男声",pitch:0.8,rate:0.9},
+  {name:"AquesTalk2 RM3（at2-rm3）",cv:"AquesTalk2",desc:"AquesTalk2の声種（公式名 at2-rm3）",pitch:1.0,rate:0.9},
+  {name:"AquesTalk10 女声1（F1）",cv:"AquesTalk10",desc:"AquesTalk10の女声。高さ・アクセント・音程も調整できる系統",pitch:1.3,rate:0.9},
+  {name:"AquesTalk10 女声2（F2）",cv:"AquesTalk10",desc:"AquesTalk10の女声",pitch:1.1,rate:0.95},
+  {name:"AquesTalk10 女声3（F3）",cv:"AquesTalk10",desc:"AquesTalk10の女声",pitch:1.4,rate:0.9},
+  {name:"AquesTalk10 男声1（M1）",cv:"AquesTalk10",desc:"AquesTalk10の男声",pitch:0.7,rate:0.9},
+  {name:"AquesTalk10 男声2（M2）",cv:"AquesTalk10",desc:"AquesTalk10の男声",pitch:0.6,rate:0.9},
+  {name:"AquesTalk10 ロボット1（R1）",cv:"AquesTalk10",desc:"AquesTalk10のロボット系",pitch:1.0,rate:0.8},
+  {name:"AquesTalk10 ロボット2（R2）",cv:"AquesTalk10",desc:"AquesTalk10のロボット系",pitch:0.9,rate:0.8}
  ]}
+
 };
 function currentVoiceDef(){
  const e=$("engine").value;
@@ -561,8 +606,22 @@ function findStyle(speakers,name){
  }
  return null;
 }
+
+function speakYukkuri(text){
+ if(!window.speechSynthesis||running)return;
+ speechSynthesis.cancel();
+ const def=currentVoiceDef()||{};
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="ja-JP";
+ const jv=voices.find(v=>v.lang&&v.lang.startsWith("ja"));
+ if(jv)u.voice=jv;
+ u.rate=Math.max(0.5,Math.min(2,(def.rate||0.9)*Number($("rate").value)));
+ u.pitch=Math.max(0,Math.min(2,(def.pitch||1.2)*Number($("pitch").value)));
+ speechSynthesis.speak(u);
+}
 $("checkEngine").onclick=async()=>{
  const e=$("engine").value;if(e==="browser"){$("voiceStatus").textContent="ブラウザ標準音声は接続確認不要です。";return;}
+ if(CATALOG[e]&&CATALOG[e].type==="yukkuri"){$("voiceStatus").textContent="ゆっくり音声はローカルエンジン接続ではなく、公式の AquesTalkPlayer Web（https://atpw.a-quest.com/）で生成します。このサイト内では、ゆっくり風プレビューの試聴と、声の種類・クレジットの記録ができます。";return;}
  const base=($("engineUrl").value||CATALOG[e].url).replace(/\/$/,"");
  $("voiceStatus").textContent="接続を確認中… "+base;
  try{
@@ -577,6 +636,12 @@ $("genLocal").onclick=async()=>{
  const text=$("script").value.trim();if(!text){$("voiceStatus").textContent="先にセリフを入力してください。";return;}
  const e=$("engine").value;
  if(e==="browser"){$("speak").click();return;}
+ if(CATALOG[e]&&CATALOG[e].type==="yukkuri"){
+   saveVoiceToScene();speakYukkuri(text);
+   const vv=currentVoiceDef();
+   $("voiceStatus").textContent="ゆっくり風プレビューを再生しました（ブラウザ音声による近似で、本物のAquesTalkではありません）。\n本番のWAVは公式 AquesTalkPlayer Web https://atpw.a-quest.com/ で声種「"+(vv?vv.name:"")+"」に近い声種を選んで作成し、ダウンロードしたWAVを「収録用音声ファイル」からこのシーンに追加してください。声の種類とクレジットはこのシーンに記録済みです。\nライセンス：個人の趣味は無料／収益化・団体利用等はAquesTalk使用ライセンスが必要です。";
+   return;
+ }
  const c=CATALOG[e];const v=currentVoiceDef();const base=($("engineUrl").value||c.url).replace(/\/$/,"");
  $("voiceStatus").textContent="生成中… "+c.label+"："+v.name;
  try{
@@ -632,6 +697,7 @@ if(window.speechSynthesis){
 }
 
 $("speak").onclick=()=>{
+ if($("engine").value==="yukkuri"){speakYukkuri($("script").value);return;}
  if(!window.speechSynthesis||running)return;
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance($("script").value);
